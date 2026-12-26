@@ -24,6 +24,38 @@ if (menuToggle && siteNav) {
   });
 }
 
+const contactForm = document.querySelector("#contact-form");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const submitButton = contactForm.querySelector("button[type='submit']");
+    const formNote = contactForm.querySelector(".form-note");
+    const originalLabel = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+    formNote.textContent = "Sending your note...";
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: new FormData(contactForm),
+    })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Unable to send your note.");
+        contactForm.reset();
+        formNote.textContent = "Thank you. Your note is on its way. We will be in touch soon.";
+      })
+      .catch(() => {
+        formNote.textContent = "We could not send that just now. Please try again in a moment.";
+      })
+      .finally(() => {
+        submitButton.disabled = false;
+        submitButton.textContent = originalLabel;
+      });
+  });
+}
+
 const revealItems = document.querySelectorAll(".reveal");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
